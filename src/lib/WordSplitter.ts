@@ -102,14 +102,6 @@ function convertHtmlToListOfWords(text: string, blockExpressions: RegExp[]) {
 						state.currentWord.push(character)
 						state.words.push(state.currentWord.join(''))
 
-						console.log(
-							'start',
-							state.words,
-							state.words.length - 2,
-							Utils.isWhiteSpace(state.words[state.words.length - 2]),
-							Utils.isWhiteSpace(state.words[state.words.length - 1]),
-						)
-
 						//join &nbsp; entity with last whitespace
 						if (
 							state.words.length > 2 &&

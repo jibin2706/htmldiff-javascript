@@ -1,10 +1,5 @@
-import { describe, it, expect, spyOn, beforeEach } from 'bun:test'
+import { describe, it, expect } from 'bun:test'
 import { convertHtmlToListOfWords } from './WordSplitter'
-
-// Suppress console.log from WordSplitter entity handling
-beforeEach(() => {
-	spyOn(console, 'log').mockImplementation(() => {})
-})
 
 describe('convertHtmlToListOfWords', () => {
 	describe('plain text', () => {

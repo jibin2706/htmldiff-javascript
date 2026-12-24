@@ -1,10 +1,5 @@
-import { describe, it, expect, spyOn, beforeEach } from 'bun:test'
+import { describe, it, expect } from 'bun:test'
 import HtmlDiff from './Diff'
-
-// Suppress console.log from WordSplitter entity handling
-beforeEach(() => {
-	spyOn(console, 'log').mockImplementation(() => {})
-})
 
 function countOccurrences(str: string, substr: string): number {
 	let count = 0
