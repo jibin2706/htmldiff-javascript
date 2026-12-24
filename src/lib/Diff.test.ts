@@ -221,5 +221,11 @@ describe('HtmlDiff.execute', () => {
 			expect(HtmlDiff.execute(oldHtml, newHtml)).toBe(first)
 			expect(first).toBe('<p>hello <strong><ins class="mod">world</ins></strong></p>')
 		})
+
+		it('diffs accented words as whole words', () => {
+			expect(HtmlDiff.execute('my résumé here', 'my resumé here')).toBe(
+				'my <del class="diffmod">résumé</del><ins class="diffmod">resumé</ins> here',
+			)
+		})
 	})
 })

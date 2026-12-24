@@ -1,7 +1,8 @@
 ﻿const tagRegex = /^\s*<\/?[^>]+>\s*$/
 const tagWordRegex = /<[^\s>]+/
 const whitespaceRegex = /^(\s|&nbsp;)+$/
-const wordRegex = /[\w\#@]+/
+// Unicode-aware: `\w` alone is ASCII-only in JavaScript and would split non-English words per character
+const wordRegex = /[\p{L}\p{M}\p{N}_#@]+/u
 
 const specialCaseWordTags = ['<img']
 

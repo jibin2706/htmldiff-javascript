@@ -90,4 +90,14 @@ describe('convertHtmlToListOfWords', () => {
 			expect(result).toEqual(['#tag', ' ', '@user'])
 		})
 	})
+
+	describe('unicode', () => {
+		it('keeps accented and non-Latin words whole', () => {
+			expect(convertHtmlToListOfWords('café naïve Привет', [])).toEqual(['café', ' ', 'naïve', ' ', 'Привет'])
+		})
+
+		it('keeps words with combining marks whole', () => {
+			expect(convertHtmlToListOfWords('cafe\u0301 noir', [])).toEqual(['cafe\u0301', ' ', 'noir'])
+		})
+	})
 })
