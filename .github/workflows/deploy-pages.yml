@@ -24,7 +24,9 @@ jobs:
       - run: bun run build
       - run: |
           mkdir -p _site/dist
-          cp pages/index.html _site/index.html
+          # index.html moves from pages/ to the site root, so dist/ is a sibling there
+          sed "s#'../dist/#'./dist/#" pages/index.html > _site/index.html
+          grep -q "'./dist/Diff.js'" _site/index.html
           cp -r dist/*.js _site/dist/
       - uses: actions/upload-pages-artifact@v3
 
