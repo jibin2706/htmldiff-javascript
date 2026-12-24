@@ -268,5 +268,9 @@ describe('HtmlDiff.execute', () => {
 			const result = HtmlDiff.execute('<p>a b</p>', '<p>a <B>b</B></p>')
 			expect(result).toBe('<p>a <B><ins class="mod">b</ins></B></p>')
 		})
+
+		it('treats <br/> and <br /> as the same tag', () => {
+			expect(HtmlDiff.execute('a<br/>b', 'a<br />b')).toBe('a<br />b')
+		})
 	})
 })

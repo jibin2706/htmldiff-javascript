@@ -1,5 +1,6 @@
 ﻿const tagRegex = /^\s*<\/?[^>]+>\s*$/
-const tagWordRegex = /<[^\s>]+/
+// tag name without a self-closing slash, so `<br/>` and `<br />` normalize to the same value
+const tagWordRegex = /<\/?[^\s>\/]+/
 const whitespaceRegex = /^(\s|&nbsp;)+$/
 // Unicode-aware: `\w` alone is ASCII-only in JavaScript and would split non-English words per character
 const wordRegex = /[\p{L}\p{M}\p{N}_#@]+/u
