@@ -46,7 +46,7 @@ export default class MatchFinder {
 		this.wordIndices = new Map()
 	}
 
-	indexNewWords() {
+	private indexNewWords() {
 		this.wordIndices = new Map()
 		let block: string[] = []
 		for (let i = this.startInNew; i < this.endInNew; i++) {
@@ -67,7 +67,7 @@ export default class MatchFinder {
 	}
 
 	// Converts the word to index-friendly value so it can be compared with other similar words
-	normalizeForIndex(word: string) {
+	private normalizeForIndex(word: string) {
 		word = Utils.stripAnyAttributes(word)
 		if (this.options.ignoreWhitespaceDifferences && Utils.isWhiteSpace(word)) {
 			return ' '
@@ -76,7 +76,7 @@ export default class MatchFinder {
 		return word
 	}
 
-	findMatch() {
+	public findMatch() {
 		this.indexNewWords()
 		this.removeRepeatingWords()
 
@@ -127,7 +127,7 @@ export default class MatchFinder {
 	// This method removes words that occur too many times. This way it reduces total count of comparison operations
 	// and as result the diff algorithm takes less time. But the side effect is that it may detect false differences of
 	// the repeating words.
-	removeRepeatingWords() {
+	private removeRepeatingWords() {
 		let threshold = this.newWords.length * this.options.repeatingWordsAccuracy
 		let repeatingWords = Array.from(this.wordIndices.entries())
 			.filter((i) => i[1].length > threshold)

@@ -64,11 +64,11 @@ class HtmlDiff {
 		this.result = null
 	}
 
-	static execute(oldText: string, newText: string, options?: Partial<HTMLDiffOptions>) {
+	public static execute(oldText: string, newText: string, options?: Partial<HTMLDiffOptions>) {
 		return new HtmlDiff(oldText, newText, options).build()
 	}
 
-	build() {
+	public build() {
 		// the inputs are released after the first run, so later calls return the cached result
 		if (this.result !== null) {
 			return this.result
@@ -93,11 +93,11 @@ class HtmlDiff {
 		return this.result
 	}
 
-	addBlockExpression(exp: RegExp) {
+	public addBlockExpression(exp: RegExp) {
 		this.blockExpressions.push(exp)
 	}
 
-	splitInputsIntoWords() {
+	private splitInputsIntoWords() {
 		this.oldWords = WordSplitter.convertHtmlToListOfWords(this.oldText, this.blockExpressions)
 
 		//free memory, allow it for GC
@@ -109,7 +109,7 @@ class HtmlDiff {
 		this.newText = ''
 	}
 
-	performOperation(opp: Operation) {
+	private performOperation(opp: Operation) {
 		switch (opp.action) {
 			case Action.equal:
 				this.processEqualOperation(opp)
@@ -128,27 +128,27 @@ class HtmlDiff {
 		}
 	}
 
-	processReplaceOperation(opp: Operation) {
+	private processReplaceOperation(opp: Operation) {
 		this.processDeleteOperation(opp, 'diffmod')
 		this.processInsertOperation(opp, 'diffmod')
 	}
 
-	processInsertOperation(opp: Operation, cssClass: string) {
+	private processInsertOperation(opp: Operation, cssClass: string) {
 		let text = this.newWords.filter((_, pos) => pos >= opp.startInNew && pos < opp.endInNew)
 		this.insertTag('ins', cssClass, text)
 	}
 
-	processDeleteOperation(opp: Operation, cssClass: string) {
+	private processDeleteOperation(opp: Operation, cssClass: string) {
 		let text = this.oldWords.filter((_, pos) => pos >= opp.startInOld && pos < opp.endInOld)
 		this.insertTag('del', cssClass, text)
 	}
 
-	processEqualOperation(opp: Operation) {
+	private processEqualOperation(opp: Operation) {
 		let result = this.newWords.filter((_, pos) => pos >= opp.startInNew && pos < opp.endInNew)
 		this.content.push(result.join(''))
 	}
 
-	insertTag(tag: string, cssClass: string, words: string[]) {
+	private insertTag(tag: string, cssClass: string, words: string[]) {
 		while (words.length) {
 			let nonTags = this.extractConsecutiveWords(words, (x) => !Utils.isTag(x))
 
@@ -201,7 +201,7 @@ class HtmlDiff {
 		}
 	}
 
-	extractConsecutiveWords(words: string[], condition: (value: string) => boolean) {
+	private extractConsecutiveWords(words: string[], condition: (value: string) => boolean) {
 		let indexOfFirstTag: number | null = null
 
 		for (let i = 0; i < words.length; i++) {
@@ -231,7 +231,7 @@ class HtmlDiff {
 		}
 	}
 
-	operations() {
+	private operations() {
 		let positionInOld = 0
 		let positionInNew = 0
 		let operations = []
@@ -273,7 +273,7 @@ class HtmlDiff {
 		return operations
 	}
 
-	*removeOrphans(matches: Match[]) {
+	private *removeOrphans(matches: Match[]) {
 		let prev = null
 		let curr = null
 
@@ -310,13 +310,13 @@ class HtmlDiff {
 		yield curr
 	}
 
-	matchingBlocks() {
+	private matchingBlocks() {
 		let matchingBlocks: Match[] = []
 		this.findMatchingBlocks(0, this.oldWords.length, 0, this.newWords.length, matchingBlocks)
 		return matchingBlocks
 	}
 
-	findMatchingBlocks(
+	private findMatchingBlocks(
 		startInOld: number,
 		endInOld: number,
 		startInNew: number,
@@ -338,7 +338,7 @@ class HtmlDiff {
 		}
 	}
 
-	findMatch(startInOld: number, endInOld: number, startInNew: number, endInNew: number) {
+	private findMatch(startInOld: number, endInOld: number, startInNew: number, endInNew: number) {
 		for (let i = this.matchGranularity; i > 0; i--) {
 			let options: MatchOptions = {
 				blockSize: i,
