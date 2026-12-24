@@ -233,5 +233,14 @@ describe('HtmlDiff.execute', () => {
 			expect(result).toBe('hi <del class="diffmod">😀</del><ins class="diffmod">😁</ins> there')
 			expect(result.isWellFormed()).toBe(true)
 		})
+
+		it('repeatingWordsAccuracy excludes over-frequent words from matching', () => {
+			const oldHtml = 'a b a b a b a c a b a b'
+			const newHtml = 'a b a b a d a b a b a b'
+			const exact = HtmlDiff.execute(oldHtml, newHtml, { repeatingWordsAccuracy: 1 })
+			const loose = HtmlDiff.execute(oldHtml, newHtml, { repeatingWordsAccuracy: 0.01 })
+			expect(loose).not.toBe(exact)
+			expectBalancedDiffTags(loose)
+		})
 	})
 })

@@ -128,7 +128,7 @@ export default class MatchFinder {
 	// and as result the diff algorithm takes less time. But the side effect is that it may detect false differences of
 	// the repeating words.
 	removeRepeatingWords() {
-		let threshold = this.newWords.length + this.options.repeatingWordsAccuracy
+		let threshold = this.newWords.length * this.options.repeatingWordsAccuracy
 		let repeatingWords = Array.from(this.wordIndices.entries())
 			.filter((i) => i[1].length > threshold)
 			.map((i) => i[0])
