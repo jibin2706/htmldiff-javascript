@@ -242,5 +242,20 @@ describe('HtmlDiff.execute', () => {
 			expect(loose).not.toBe(exact)
 			expectBalancedDiffTags(loose)
 		})
+
+		it('orphanMatchThreshold measures distance from the previous match, not the document start', () => {
+			const prefix =
+				'lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore'
+			const result = HtmlDiff.execute(
+				prefix + ' aa LONGWORDLONGWORDLONG bb zz',
+				prefix + ' cc LONGWORDLONGWORDLONG dd yy',
+				{ orphanMatchThreshold: 0.5 },
+			)
+			expect(result).toBe(
+				prefix +
+					' <del class="diffmod">aa</del><ins class="diffmod">cc</ins> LONGWORDLONGWORDLONG ' +
+					'<del class="diffmod">bb zz</del><ins class="diffmod">dd yy</ins>',
+			)
+		})
 	})
 })

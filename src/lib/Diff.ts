@@ -274,6 +274,7 @@ class HtmlDiff {
 				(curr.endInOld === next.startInOld && curr.endInNew === next.startInNew)
 			) {
 				yield curr
+				prev = curr
 				curr = next
 				continue
 			}
