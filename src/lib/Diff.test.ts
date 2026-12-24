@@ -210,4 +210,16 @@ describe('HtmlDiff.execute', () => {
 			expectBalancedDiffTags(result)
 		})
 	})
+
+	describe('regressions', () => {
+		it('gives the same result regardless of earlier calls', () => {
+			const oldHtml = '<p>hello world</p>'
+			const newHtml = '<p>hello <strong>world</strong></p>'
+			const first = HtmlDiff.execute(oldHtml, newHtml)
+			// a deletion ending in two formatting tags used to leave the shared regex in a dirty state
+			HtmlDiff.execute('a <b><i>c', 'a c')
+			expect(HtmlDiff.execute(oldHtml, newHtml)).toBe(first)
+			expect(first).toBe('<p>hello <strong><ins class="mod">world</ins></strong></p>')
+		})
+	})
 })

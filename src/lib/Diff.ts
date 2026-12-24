@@ -24,7 +24,7 @@ const specialCaseClosingTags = new Map([
 	['</dfn>', 0],
 ])
 
-const specialCaseOpeningTagRegex = /<((strong)|(b)|(i)|(dfn)|(em)|(big)|(small)|(u)|(sub)|(sup)|(strike)|(s))[\>\s]+/gi
+const specialCaseOpeningTagRegex = /<((strong)|(b)|(i)|(dfn)|(em)|(big)|(small)|(u)|(sub)|(sup)|(strike)|(s))[\>\s]+/i
 
 class HtmlDiff {
 	private content: string[]
