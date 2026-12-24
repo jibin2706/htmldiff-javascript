@@ -5,6 +5,8 @@ type State = {
 	mode: number
 	currentWord: string[]
 	words: string[]
+	// the quote character of the attribute value being read in tag mode, if any
+	tagQuote: string | null
 }
 
 function convertHtmlToListOfWords(text: string, blockExpressions: RegExp[]) {
@@ -12,6 +14,7 @@ function convertHtmlToListOfWords(text: string, blockExpressions: RegExp[]) {
 		mode: Mode.character,
 		currentWord: [],
 		words: [],
+		tagQuote: null,
 	}
 
 	let blockLocations = findBlocks(text, blockExpressions)
@@ -65,7 +68,16 @@ function convertHtmlToListOfWords(text: string, blockExpressions: RegExp[]) {
 				break
 
 			case Mode.tag:
-				if (Utils.isEndOfTag(character)) {
+				if (state.tagQuote !== null) {
+					// inside a quoted attribute value, where `>` does not end the tag
+					state.currentWord.push(character)
+					if (character === state.tagQuote) {
+						state.tagQuote = null
+					}
+				} else if ((character === '"' || character === "'") && isAfterEquals(state.currentWord)) {
+					state.currentWord.push(character)
+					state.tagQuote = character
+				} else if (Utils.isEndOfTag(character)) {
 					state.currentWord.push(character)
 					state.words.push(state.currentWord.join(''))
 
@@ -135,6 +147,17 @@ function convertHtmlToListOfWords(text: string, blockExpressions: RegExp[]) {
 	}
 
 	return state.words
+}
+
+// A quote only opens an attribute value when it directly follows `=` (ignoring whitespace)
+function isAfterEquals(currentWord: string[]) {
+	for (let i = currentWord.length - 1; i >= 0; i--) {
+		if (!Utils.isWhiteSpace(currentWord[i])) {
+			return currentWord[i] === '='
+		}
+	}
+
+	return false
 }
 
 function addClearWordSwitchMode(state: State, character: string, mode: Mode) {

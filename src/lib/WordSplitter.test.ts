@@ -91,6 +91,17 @@ describe('convertHtmlToListOfWords', () => {
 		})
 	})
 
+	describe('quoted attribute values', () => {
+		it('does not end a tag at > inside a quoted attribute value', () => {
+			expect(convertHtmlToListOfWords('<a title="a > b">x</a>', [])).toEqual(['<a title="a > b">', 'x', '</a>'])
+			expect(convertHtmlToListOfWords("<a title='a > b'>x</a>", [])).toEqual(["<a title='a > b'>", 'x', '</a>'])
+		})
+
+		it('ignores quotes that do not follow =', () => {
+			expect(convertHtmlToListOfWords("<p data-x=it's>y</p>", [])).toEqual(["<p data-x=it's>", 'y', '</p>'])
+		})
+	})
+
 	describe('unicode', () => {
 		it('keeps accented and non-Latin words whole', () => {
 			expect(convertHtmlToListOfWords('café naïve Привет', [])).toEqual(['café', ' ', 'naïve', ' ', 'Привет'])

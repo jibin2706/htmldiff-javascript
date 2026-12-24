@@ -279,5 +279,10 @@ describe('HtmlDiff.execute', () => {
 			expect(first).toBe('a <del class="diffmod">b</del><ins class="diffmod">c</ins>')
 			expect(diff.build()).toBe(first)
 		})
+
+		it('keeps a tag with > inside an attribute value intact', () => {
+			const result = HtmlDiff.execute('<a title="a > b">old</a>', '<a title="a > b">new</a>')
+			expect(result).toBe('<a title="a > b"><del class="diffmod">old</del><ins class="diffmod">new</ins></a>')
+		})
 	})
 })

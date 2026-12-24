@@ -1,4 +1,6 @@
 ﻿const tagRegex = /^\s*<\/?[^>]+>\s*$/
+// a tag whose quoted attribute values may contain `>`
+const quotedTagRegex = /^\s*<\/?(?:[^>"']|"[^"]*"|'[^']*')+>\s*$/
 // tag name without a self-closing slash, so `<br/>` and `<br />` normalize to the same value
 const tagWordRegex = /<\/?[^\s>\/]+/
 const whitespaceRegex = /^(\s|&nbsp;)+$/
@@ -11,7 +13,7 @@ function isTag(item: string) {
 	if (specialCaseWordTags.some((re) => item !== null && item.startsWith(re))) {
 		return false
 	}
-	return tagRegex.test(item)
+	return tagRegex.test(item) || quotedTagRegex.test(item)
 }
 
 function stripTagAttributes(word: string) {
