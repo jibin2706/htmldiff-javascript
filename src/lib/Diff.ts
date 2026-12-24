@@ -10,20 +10,24 @@ import type { HTMLDiffOptions } from './types.js'
 // This value defines balance between speed and memory utilization. The higher it is the faster it works and more memory consumes.
 const MatchGranuarityMaximum = 4
 
-const specialCaseClosingTags = new Map([
-	['</strong>', 0],
-	['</em>', 0],
-	['</b>', 0],
-	['</i>', 0],
-	['</big>', 0],
-	['</small>', 0],
-	['</u>', 0],
-	['</sub>', 0],
-	['</sup>', 0],
-	['</strike>', 0],
-	['</s>', 0],
-	['</dfn>', 0],
+const specialCaseClosingTags = new Set([
+	'</strong>',
+	'</em>',
+	'</b>',
+	'</i>',
+	'</big>',
+	'</small>',
+	'</u>',
+	'</sub>',
+	'</sup>',
+	'</strike>',
+	'</s>',
+	'</dfn>',
 ])
+
+function isSpecialCaseClosingTag(word: string) {
+	return specialCaseClosingTags.has(word.toLowerCase())
+}
 
 const specialCaseOpeningTagRegex = /<((strong)|(b)|(i)|(dfn)|(em)|(big)|(small)|(u)|(sub)|(sup)|(strike)|(s))[\>\s]+/i
 
@@ -147,7 +151,7 @@ class HtmlDiff {
 			} else {
 				if (specialCaseOpeningTagRegex.test(words[0])) {
 					let matchedTag = words[0].match(specialCaseOpeningTagRegex)
-					let openingSpecialTag = '<' + matchedTag?.[0].replace(/(<|>| )/g, '') + '>'
+					let openingSpecialTag = '<' + matchedTag?.[0].replace(/[<>\s]/g, '').toLowerCase() + '>'
 					this.specialTagDiffStack.push(openingSpecialTag)
 					specialCaseTagInjection = '<ins class="mod">'
 					if (tag === 'del') {
@@ -157,10 +161,10 @@ class HtmlDiff {
 							words.shift()
 						}
 					}
-				} else if (specialCaseClosingTags.has(words[0])) {
+				} else if (isSpecialCaseClosingTag(words[0])) {
 					let openingTag = this.specialTagDiffStack.length === 0 ? null : this.specialTagDiffStack.pop()
 
-					if (!(openingTag === null || openingTag !== words[0].replace(/\//g, ''))) {
+					if (!(openingTag === null || openingTag !== words[0].replace(/\//g, '').toLowerCase())) {
 						specialCaseTagInjection = '</ins>'
 						specialCaseTagInjectionIsBefore = true
 					}
@@ -168,7 +172,7 @@ class HtmlDiff {
 					if (tag === 'del') {
 						words.shift()
 
-						while (words.length > 0 && specialCaseClosingTags.has(words[0])) {
+						while (words.length > 0 && isSpecialCaseClosingTag(words[0])) {
 							words.shift()
 						}
 					}

@@ -263,5 +263,10 @@ describe('HtmlDiff.execute', () => {
 			expect(result).toContain('<sup><ins class="mod"><ins class="diffmod">2</ins></ins></sup>')
 			expectBalancedDiffTags(result)
 		})
+
+		it('closes the mod wrapper for uppercase formatting tags', () => {
+			const result = HtmlDiff.execute('<p>a b</p>', '<p>a <B>b</B></p>')
+			expect(result).toBe('<p>a <B><ins class="mod">b</ins></B></p>')
+		})
 	})
 })
