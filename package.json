@@ -6,6 +6,20 @@
 		"name": "Jibin Thomas"
 	},
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/jibin2706/htmldiff-javascript.git"
+	},
+	"homepage": "https://github.com/jibin2706/htmldiff-javascript#readme",
+	"bugs": "https://github.com/jibin2706/htmldiff-javascript/issues",
+	"keywords": [
+		"html",
+		"diff",
+		"htmldiff",
+		"ins",
+		"del",
+		"typescript"
+	],
 	"version": "0.1.1",
 	"type": "module",
 	"files": [
@@ -21,10 +35,10 @@
 	},
 	"scripts": {
 		"dev": "bunx serve .",
-		"build": "tsc",
+		"build": "rm -rf dist && tsc",
 		"test": "bun test",
 		"test:watch": "bun test --watch",
-		"publish": "npm publish --access public"
+		"prepublishOnly": "bun test && bun run build"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.5.0",
