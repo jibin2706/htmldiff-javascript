@@ -227,5 +227,11 @@ describe('HtmlDiff.execute', () => {
 				'my <del class="diffmod">résumé</del><ins class="diffmod">resumé</ins> here',
 			)
 		})
+
+		it('never emits lone surrogates when an emoji changes', () => {
+			const result = HtmlDiff.execute('hi 😀 there', 'hi 😁 there')
+			expect(result).toBe('hi <del class="diffmod">😀</del><ins class="diffmod">😁</ins> there')
+			expect(result.isWellFormed()).toBe(true)
+		})
 	})
 })

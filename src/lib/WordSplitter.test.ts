@@ -99,5 +99,9 @@ describe('convertHtmlToListOfWords', () => {
 		it('keeps words with combining marks whole', () => {
 			expect(convertHtmlToListOfWords('cafe\u0301 noir', [])).toEqual(['cafe\u0301', ' ', 'noir'])
 		})
+
+		it('does not split surrogate pairs', () => {
+			expect(convertHtmlToListOfWords('hi 😀 there', [])).toEqual(['hi', ' ', '😀', ' ', 'there'])
+		})
 	})
 })

@@ -20,9 +20,8 @@ function convertHtmlToListOfWords(text: string, blockExpressions: RegExp[]) {
 	// let isGrouping = false
 	// let groupingUntil = -1
 
-	for (let i = 0; i < text.length; i++) {
-		var character = text[i]
-
+	// Iterate by code point so surrogate pairs (emoji etc.) are never split into separate tokens
+	for (let character of text) {
 		// TODO: Implementation of this block seems to be incorrect. As `index` is not defined anywhere.
 		// Don't bother executing block checks if we don't have any blocks to check for!
 		if (isBlockCheckRequired) {
