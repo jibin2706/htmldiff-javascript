@@ -8,6 +8,7 @@
 
 		/* Emit */
 		"outDir": "dist",
+		"rootDir": "src/lib",
 		"declaration": true,
 
 		/* Linting */
