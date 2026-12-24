@@ -1,5 +1,5 @@
 ﻿import Match from './Match.js'
-import MatchOptions from './MatchOptions.js'
+import type MatchOptions from './MatchOptions.js'
 import * as Utils from './Utils.js'
 
 function putNewWord(block: string[], word: string, blockSize: number) {

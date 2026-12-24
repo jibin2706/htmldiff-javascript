@@ -2,7 +2,7 @@
 import Match from './Match.js'
 import MatchFinder from './MatchFinder.js'
 import Operation from './Operation.js'
-import MatchOptions from './MatchOptions.js'
+import type MatchOptions from './MatchOptions.js'
 import * as WordSplitter from './WordSplitter.js'
 import * as Utils from './Utils.js'
 import type { HTMLDiffOptions } from './types.js'
@@ -340,10 +340,11 @@ class HtmlDiff {
 
 	findMatch(startInOld: number, endInOld: number, startInNew: number, endInNew: number) {
 		for (let i = this.matchGranularity; i > 0; i--) {
-			let options = MatchOptions
-			options.blockSize = i
-			options.repeatingWordsAccuracy = this.repeatingWordsAccuracy
-			options.ignoreWhitespaceDifferences = this.ignoreWhiteSpaceDifferences
+			let options: MatchOptions = {
+				blockSize: i,
+				repeatingWordsAccuracy: this.repeatingWordsAccuracy,
+				ignoreWhitespaceDifferences: this.ignoreWhiteSpaceDifferences,
+			}
 
 			let finder = new MatchFinder(this.oldWords, this.newWords, startInOld, endInOld, startInNew, endInNew, options)
 			let match = finder.findMatch()
