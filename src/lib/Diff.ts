@@ -45,6 +45,7 @@ class HtmlDiff {
 	private repeatingWordsAccuracy: number
 	private ignoreWhiteSpaceDifferences: boolean
 	private orphanMatchThreshold: number
+	private result: string | null
 
 	constructor(oldText: string, newText: string, options?: Partial<HTMLDiffOptions>) {
 		this.content = []
@@ -60,6 +61,7 @@ class HtmlDiff {
 		this.repeatingWordsAccuracy = options?.repeatingWordsAccuracy ?? 1.0
 		this.ignoreWhiteSpaceDifferences = options?.ignoreWhiteSpaceDifferences ?? false
 		this.orphanMatchThreshold = options?.orphanMatchThreshold ?? 0.0
+		this.result = null
 	}
 
 	static execute(oldText: string, newText: string, options?: Partial<HTMLDiffOptions>) {
@@ -67,8 +69,14 @@ class HtmlDiff {
 	}
 
 	build() {
+		// the inputs are released after the first run, so later calls return the cached result
+		if (this.result !== null) {
+			return this.result
+		}
+
 		if (this.oldText === this.newText) {
-			return this.newText
+			this.result = this.newText
+			return this.result
 		}
 
 		this.splitInputsIntoWords()
@@ -80,7 +88,9 @@ class HtmlDiff {
 			this.performOperation(item)
 		}
 
-		return this.content.join('')
+		this.result = this.content.join('')
+		this.content = []
+		return this.result
 	}
 
 	addBlockExpression(exp: RegExp) {

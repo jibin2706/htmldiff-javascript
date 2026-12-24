@@ -272,5 +272,12 @@ describe('HtmlDiff.execute', () => {
 		it('treats <br/> and <br /> as the same tag', () => {
 			expect(HtmlDiff.execute('a<br/>b', 'a<br />b')).toBe('a<br />b')
 		})
+
+		it('returns the same result when build is called twice', () => {
+			const diff = new HtmlDiff('a b', 'a c')
+			const first = diff.build()
+			expect(first).toBe('a <del class="diffmod">b</del><ins class="diffmod">c</ins>')
+			expect(diff.build()).toBe(first)
+		})
 	})
 })
