@@ -82,7 +82,7 @@ function convertHtmlToListOfWords(text: string, blockExpressions: RegExp[]) {
 					state.words.push(state.currentWord.join(''))
 
 					state.currentWord = []
-					state.mode = Utils.isWhiteSpace(character) ? Mode.whitespace : Mode.character
+					state.mode = Mode.character
 				} else {
 					state.currentWord.push(character)
 				}
