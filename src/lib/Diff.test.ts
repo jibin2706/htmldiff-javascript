@@ -257,5 +257,11 @@ describe('HtmlDiff.execute', () => {
 					'<del class="diffmod">bb zz</del><ins class="diffmod">dd yy</ins>',
 			)
 		})
+
+		it('closes the mod wrapper for <sup>', () => {
+			const result = HtmlDiff.execute('x2', 'x<sup>2</sup>')
+			expect(result).toContain('<sup><ins class="mod"><ins class="diffmod">2</ins></ins></sup>')
+			expectBalancedDiffTags(result)
+		})
 	})
 })

@@ -19,6 +19,7 @@ const specialCaseClosingTags = new Map([
 	['</small>', 0],
 	['</u>', 0],
 	['</sub>', 0],
+	['</sup>', 0],
 	['</strike>', 0],
 	['</s>', 0],
 	['</dfn>', 0],
