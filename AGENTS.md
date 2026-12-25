@@ -34,7 +34,7 @@ Supporting files:
 
 ## Code Style
 
-- **Formatter:** `bun fmt`, configured by `.prettierrc` — tabs, no semicolons, single quotes, trailing commas, 120 char width
+- **Formatter:** `bun fmt`, configured under `[fmt]` in `bunfig.toml` — tabs, no semicolons, single quotes, trailing commas, 120 char width
 - **Linter:** `bun lint` with its default rules plus the type-aware ones (`typeAware = true` in `bunfig.toml`); overrides go under `[lint.rules]` there
 - **Imports:** relative imports carry the `.js` extension, in tests too
 - **TypeScript:** Strict mode enabled. Use `private`/`public` access modifiers on class members.

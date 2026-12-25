@@ -1,4 +1,9 @@
 [fmt]
+printWidth = 120
+semi = false
+singleQuote = true
+trailingComma = "all"
+useTabs = true
 ignorePatterns = [".claude/"]
 
 [lint]
