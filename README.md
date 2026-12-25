@@ -48,3 +48,12 @@ bun test           # run tests
 bun test --watch   # run tests in watch mode
 bun dev            # start local HTTP server for the demo page
 ```
+
+## Releasing
+
+```bash
+npm version patch          # or minor / major: bumps package.json, commits and tags vX.Y.Z
+git push --follow-tags     # the tag triggers .github/workflows/release.yml
+```
+
+The workflow runs the tests, does a clean build, publishes to npm with provenance (via [trusted publishing](https://docs.npmjs.com/trusted-publishers), no token needed) and creates a GitHub release.
