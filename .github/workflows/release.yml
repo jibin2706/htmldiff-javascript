@@ -1,12 +1,13 @@
 name: Release to npm
 
-# Runs when a version tag is pushed: `npm version patch && git push --follow-tags`
+# Runs when a GitHub release is published. The package version comes from the
+# release tag (v1.2.3 -> 1.2.3); package.json in git has no version field.
 on:
-  push:
-    tags: ['v*']
+  release:
+    types: [published]
 
 permissions:
-  contents: write # create the GitHub release
+  contents: read
   id-token: write # npm trusted publishing (OIDC) + provenance
 
 concurrency:
@@ -23,16 +24,21 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - name: Check the tag matches package.json
+      - name: Set the version from the release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          version="v$(node -p "require('./package.json').version")"
-          if [ "$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
-            exit 1
-          fi
+          case "$TAG" in
+            v[0-9]*) ;;
+            *) echo "::error::Release tag '$TAG' must look like v1.2.3"; exit 1 ;;
+          esac
+          # npm rejects anything that is not valid semver
+          npm version "${TAG#v}" --no-git-tag-version
+          # versions like 1.2.3-beta.1 go to the `next` dist-tag, not `latest`
+          case "$TAG" in
+            *-*) echo "DIST_TAG=next" >> "$GITHUB_ENV" ;;
+            *) echo "DIST_TAG=latest" >> "$GITHUB_ENV" ;;
+          esac
       - run: bun install --frozen-lockfile
       # prepublishOnly runs the tests and a clean build first
-      - run: npm publish
-      - run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - run: npm publish --tag "$DIST_TAG"

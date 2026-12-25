@@ -10,7 +10,7 @@ htmldiff-javascript is a zero-dependency TypeScript library that diffs two HTML 
 - `bun run build` — TypeScript compilation via `tsc` (outputs to `dist/`)
 - `bun test` — Run tests once (Bun's built-in test runner)
 - `bun test --watch` — Run tests in watch mode
-- `npm version <patch|minor|major> && git push --follow-tags` — Release: the pushed `v*` tag triggers `.github/workflows/release.yml`, which tests, builds and publishes to npm
+- Release: publish a GitHub release with a tag like `v1.2.3` — `.github/workflows/release.yml` sets the version from the tag, tests, builds and publishes to npm. `package.json` has no `version` field on purpose; don't add one.
 
 ## Architecture
 
