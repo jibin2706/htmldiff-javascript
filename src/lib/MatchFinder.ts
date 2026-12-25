@@ -88,7 +88,7 @@ export default class MatchFinder {
 		let bestMatchInNew = this.startInNew
 		let bestMatchSize = 0
 
-		let matchLengthAt = new Map()
+		let matchLengthAt = new Map<number, number>()
 		const blockSize = this.options.blockSize
 		const block: string[] = []
 
@@ -100,7 +100,7 @@ export default class MatchFinder {
 				continue
 			}
 
-			const newMatchLengthAt = new Map()
+			const newMatchLengthAt = new Map<number, number>()
 
 			if (!this.wordIndices.has(index)) {
 				matchLengthAt = newMatchLengthAt
@@ -108,7 +108,7 @@ export default class MatchFinder {
 			}
 
 			for (const indexInNew of this.wordIndices.get(index)!) {
-				const newMatchLength = (matchLengthAt.has(indexInNew - 1) ? matchLengthAt.get(indexInNew - 1) : 0) + 1
+				const newMatchLength = (matchLengthAt.get(indexInNew - 1) ?? 0) + 1
 				newMatchLengthAt.set(indexInNew, newMatchLength)
 
 				if (newMatchLength > bestMatchSize) {

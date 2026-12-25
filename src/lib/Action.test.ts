@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test'
-import Action from './Action'
+import Action from './Action.js'
 
 describe('Action', () => {
 	it('has all expected members', () => {

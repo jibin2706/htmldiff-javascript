@@ -1,2 +1,5 @@
 [fmt]
 ignorePatterns = [".claude/"]
+
+[lint]
+typeAware = true

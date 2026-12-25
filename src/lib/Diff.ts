@@ -261,7 +261,7 @@ class HtmlDiff {
 		}
 
 		if (indexOfFirstTag !== null) {
-			const items = words.filter((_, pos) => pos >= 0 && pos < indexOfFirstTag!)
+			const items = words.filter((_, pos) => pos >= 0 && pos < indexOfFirstTag)
 			if (indexOfFirstTag > 0) {
 				words.splice(0, indexOfFirstTag)
 			}

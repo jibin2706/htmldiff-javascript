@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'bun:test'
-import MatchFinder from './MatchFinder'
-import type MatchOptionsType from './MatchOptions'
+import MatchFinder from './MatchFinder.js'
+import type MatchOptionsType from './MatchOptions.js'
 
 function createOptions(overrides: Partial<MatchOptionsType> = {}): MatchOptionsType {
 	return {

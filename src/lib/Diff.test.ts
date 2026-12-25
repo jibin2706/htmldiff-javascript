@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test'
-import HtmlDiff from './Diff'
+import HtmlDiff from './Diff.js'
 
 function countOccurrences(str: string, substr: string): number {
 	let count = 0
@@ -231,7 +231,7 @@ describe('HtmlDiff.execute', () => {
 		it('never emits lone surrogates when an emoji changes', () => {
 			const result = HtmlDiff.execute('hi 😀 there', 'hi 😁 there')
 			expect(result).toBe('hi <del class="diffmod">😀</del><ins class="diffmod">😁</ins> there')
-			expect(result.isWellFormed()).toBe(true)
+			expect(/\p{Surrogate}/u.test(result)).toBe(false)
 		})
 
 		it('repeatingWordsAccuracy excludes over-frequent words from matching', () => {

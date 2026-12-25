@@ -2,7 +2,7 @@
 import * as Utils from './Utils.js'
 
 type State = {
-	mode: number
+	mode: Mode
 	currentWord: string[]
 	words: string[]
 	// the quote character of the attribute value being read in tag mode, if any
