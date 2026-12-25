@@ -10,7 +10,7 @@ import {
 	isWhiteSpace,
 	stripAnyAttributes,
 	isWord,
-} from './Utils'
+} from './Utils.js'
 
 describe('isTag', () => {
 	it('returns true for simple opening tags', () => {

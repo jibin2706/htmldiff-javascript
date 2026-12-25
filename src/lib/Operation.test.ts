@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'bun:test'
-import Operation from './Operation'
-import Action from './Action'
+import Operation from './Operation.js'
+import Action from './Action.js'
 
 describe('Operation', () => {
 	it('stores all constructor arguments', () => {

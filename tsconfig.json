@@ -5,6 +5,7 @@
 		"moduleResolution": "nodenext",
 		"lib": ["ES2020"],
 		"skipLibCheck": true,
+		"types": ["bun"],
 
 		/* Emit */
 		"outDir": "dist",

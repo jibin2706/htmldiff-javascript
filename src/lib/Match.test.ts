@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test'
-import Match from './Match'
+import Match from './Match.js'
 
 describe('Match', () => {
 	it('stores constructor arguments', () => {

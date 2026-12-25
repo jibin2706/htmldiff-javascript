@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test'
-import Mode from './Mode'
+import Mode from './Mode.js'
 
 describe('Mode', () => {
 	it('has all expected members', () => {

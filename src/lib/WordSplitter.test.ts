@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test'
-import { convertHtmlToListOfWords } from './WordSplitter'
+import { convertHtmlToListOfWords } from './WordSplitter.js'
 
 describe('convertHtmlToListOfWords', () => {
 	describe('plain text', () => {
