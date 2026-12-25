@@ -1,153 +1,917 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="description"
+			content="Try htmldiff-javascript in the browser: diff two HTML strings and see the changes marked with ins and del elements."
+		/>
+		<title>htmldiff-javascript: interactive demo</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+				--bg: #f4f5f7;
+				--surface: #ffffff;
+				--surface-alt: #f0f2f5;
+				--border: #d8dce3;
+				--text: #16191d;
+				--muted: #5d6470;
+				--accent: #3b5bdb;
+				--accent-soft: rgba(59, 91, 219, 0.12);
+				--ins-bg: #cdf3d6;
+				--ins-text: #0b5a1e;
+				--del-bg: #ffd9d6;
+				--del-text: #8e1519;
+				--mod-bg: #ffe8b8;
+				--mod-text: #6b4400;
+				--fmt-bg: #dbe4ff;
+				--fmt-text: #23389c;
+				--shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 16px rgba(16, 24, 40, 0.06);
+			}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>htmldiff - Interactive Demo</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--bg: #0f1114;
+					--surface: #181b20;
+					--surface-alt: #20242a;
+					--border: #333943;
+					--text: #e7e9ec;
+					--muted: #9aa3af;
+					--accent: #8fa8ff;
+					--accent-soft: rgba(143, 168, 255, 0.16);
+					--ins-bg: #1c5a31;
+					--ins-text: #c3f7cf;
+					--del-bg: #6b2329;
+					--del-text: #ffd0cd;
+					--mod-bg: #5a4310;
+					--mod-text: #ffe2a3;
+					--fmt-bg: #283a7a;
+					--fmt-text: #d3dcff;
+					--shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.35);
+				}
+			}
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 24px;
-            color: #1a1a1a;
-            background: #f8f9fa;
-        }
+			* {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
 
-        h1 {
-            font-size: 1.5rem;
-            margin-bottom: 4px;
-        }
+			body {
+				font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+				max-width: 1360px;
+				margin: 0 auto;
+				padding: 20px 24px 40px;
+				color: var(--text);
+				background: var(--bg);
+				line-height: 1.5;
+			}
 
-        .subtitle {
-            color: #666;
-            font-size: 0.875rem;
-            margin-bottom: 24px;
-        }
+			a {
+				color: var(--accent);
+				text-underline-offset: 2px;
+			}
 
-        .editors {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 24px;
-        }
+			code,
+			pre,
+			textarea,
+			.mono {
+				font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+				font-size: 0.8125rem;
+			}
 
-        label {
-            display: block;
-            font-weight: 600;
-            font-size: 0.875rem;
-            margin-bottom: 6px;
-        }
+			/* Header */
 
-        textarea {
-            width: 100%;
-            height: 180px;
-            padding: 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-            font-size: 0.8125rem;
-            line-height: 1.5;
-            resize: vertical;
-            background: #fff;
-        }
+			header {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px 24px;
+				padding-bottom: 16px;
+				margin-bottom: 20px;
+				border-bottom: 1px solid var(--border);
+			}
 
-        textarea:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				min-width: 0;
+			}
 
-        .output-section {
-            background: #fff;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            overflow: hidden;
-        }
+			.mark {
+				flex: none;
+				display: grid;
+				place-items: center;
+				width: 36px;
+				height: 36px;
+				border-radius: 9px;
+				background: linear-gradient(135deg, var(--del-bg) 0 50%, var(--ins-bg) 50% 100%);
+				color: var(--text);
+				font-weight: 700;
+				font-size: 1.125rem;
+			}
 
-        .output-section h2 {
-            font-size: 0.875rem;
-            padding: 10px 16px;
-            background: #f3f4f6;
-            border-bottom: 1px solid #d1d5db;
-        }
+			h1 {
+				font-size: 1.25rem;
+				line-height: 1.2;
+				letter-spacing: -0.01em;
+			}
 
-        .preview {
-            padding: 16px;
-            min-height: 60px;
-            line-height: 1.6;
-        }
+			.tagline {
+				color: var(--muted);
+				font-size: 0.875rem;
+			}
 
-        .preview ins.diffins {
-            background: #d4edda;
-            text-decoration: none;
-        }
+			.header-actions {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px 16px;
+				font-size: 0.875rem;
+			}
 
-        .preview del.diffdel {
-            background: #f8d7da;
-            text-decoration: line-through;
-        }
+			.install {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				max-width: 100%;
+				padding: 4px 4px 4px 12px;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+			}
 
-        .preview ins.diffmod {
-            background: #d4edda;
-            text-decoration: none;
-        }
+			.install code {
+				overflow-x: auto;
+				white-space: nowrap;
+			}
 
-        .preview del.diffmod {
-            background: #f8d7da;
-            text-decoration: line-through;
-        }
+			/* Controls */
 
-        .preview ins.mod {
-            background: #d4edda;
-            text-decoration: none;
-        }
-    </style>
-</head>
+			button,
+			select {
+				font: inherit;
+				font-size: 0.8125rem;
+				color: var(--text);
+				background: var(--surface-alt);
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				padding: 5px 10px;
+			}
 
-<body>
-    <h1>htmldiff-javascript</h1>
-    <p class="subtitle">Edit the HTML below to see the diff preview update in real time.</p>
+			button {
+				cursor: pointer;
+			}
 
-    <div class="editors">
-        <div>
-            <label for="oldHtml">Old HTML</label>
-            <textarea id="oldHtml"><p>Some <em>old</em> html here</p></textarea>
-        </div>
-        <div>
-            <label for="newHtml">New HTML</label>
-            <textarea id="newHtml"><p>Some <b>new</b> html goes here</p></textarea>
-        </div>
-    </div>
+			button:hover,
+			select:hover {
+				border-color: var(--accent);
+			}
 
-    <div class="output-section">
-        <h2>Diff Preview</h2>
-        <div id="preview" class="preview"></div>
-    </div>
+			:is(button, select, textarea, input):focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 1px;
+			}
 
-    <script type="module">
-        import HtmlDiff from '../dist/Diff.js'
+			.field-label {
+				font-weight: 600;
+				font-size: 0.8125rem;
+			}
 
-        const oldHtml = document.getElementById('oldHtml')
-        const newHtml = document.getElementById('newHtml')
-        const preview = document.getElementById('preview')
+			/* Layout: inputs on the left, result on the right */
 
-        function updateDiff() {
-            preview.innerHTML = HtmlDiff.execute(oldHtml.value, newHtml.value)
-        }
+			main {
+				display: grid;
+				grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+				gap: 20px;
+				align-items: start;
+			}
 
-        oldHtml.addEventListener('input', updateDiff)
-        newHtml.addEventListener('input', updateDiff)
+			.inputs {
+				display: grid;
+				gap: 14px;
+			}
 
-        updateDiff()
-    </script>
-</body>
+			.example {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 6px 10px;
+			}
 
+			.hint {
+				flex-basis: 100%;
+				color: var(--muted);
+				font-size: 0.8125rem;
+				min-height: 1.5em;
+			}
+
+			.editor label {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				margin-bottom: 6px;
+			}
+
+			.dot {
+				width: 10px;
+				height: 10px;
+				border-radius: 3px;
+			}
+
+			.dot.old {
+				background: var(--del-bg);
+				border: 1px solid var(--del-text);
+			}
+
+			.dot.new {
+				background: var(--ins-bg);
+				border: 1px solid var(--ins-text);
+			}
+
+			textarea {
+				display: block;
+				width: 100%;
+				height: 250px;
+				padding: 12px;
+				color: var(--text);
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				line-height: 1.55;
+				resize: vertical;
+				tab-size: 2;
+			}
+
+			/* Result card */
+
+			.result {
+				position: sticky;
+				top: 16px;
+				display: flex;
+				flex-direction: column;
+				max-height: calc(100vh - 32px);
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 10px;
+				box-shadow: var(--shadow);
+				overflow: hidden;
+			}
+
+			.options {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: flex-end;
+				gap: 10px 18px;
+				padding: 12px 14px 8px;
+			}
+
+			.option {
+				flex: 1 1 190px;
+				display: grid;
+				gap: 4px;
+				min-width: 0;
+			}
+
+			.option-top {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+			}
+
+			.option label {
+				font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+				font-size: 0.75rem;
+				font-weight: 600;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			.option.check {
+				flex: none;
+				max-width: 100%;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				height: 28px;
+			}
+
+			.option input[type='range'] {
+				width: 100%;
+				height: 20px;
+				accent-color: var(--accent);
+			}
+
+			.option input[type='checkbox'] {
+				flex: none;
+				width: 16px;
+				height: 16px;
+				accent-color: var(--accent);
+			}
+
+			.option output {
+				flex: none;
+				min-width: 2.6em;
+				padding: 0 6px;
+				border-radius: 999px;
+				background: var(--surface-alt);
+				font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+				font-size: 0.75rem;
+				font-variant-numeric: tabular-nums;
+				text-align: center;
+			}
+
+			.option output.changed {
+				background: var(--accent-soft);
+				color: var(--accent);
+				font-weight: 700;
+			}
+
+			.option-help {
+				display: flex;
+				align-items: flex-start;
+				justify-content: space-between;
+				gap: 12px;
+				padding: 0 14px 10px;
+				color: var(--muted);
+				font-size: 0.8125rem;
+				min-height: calc(3em + 10px);
+			}
+
+			.option-help button {
+				flex: none;
+			}
+
+			.result-head {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				padding: 8px 10px;
+				background: var(--surface-alt);
+				border-block: 1px solid var(--border);
+			}
+
+			.tabs {
+				display: flex;
+				gap: 2px;
+			}
+
+			.tabs button {
+				background: transparent;
+				border-color: transparent;
+				font-weight: 600;
+				color: var(--muted);
+			}
+
+			.tabs button[aria-selected='true'] {
+				background: var(--surface);
+				border-color: var(--border);
+				color: var(--text);
+			}
+
+			.head-right {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 6px 10px;
+			}
+
+			.stats {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+				font-size: 0.75rem;
+				font-weight: 600;
+			}
+
+			.chip {
+				padding: 1px 8px;
+				border-radius: 999px;
+				white-space: nowrap;
+			}
+
+			.chip.added {
+				background: var(--ins-bg);
+				color: var(--ins-text);
+			}
+
+			.chip.removed {
+				background: var(--del-bg);
+				color: var(--del-text);
+			}
+
+			.chip.replaced {
+				background: var(--mod-bg);
+				color: var(--mod-text);
+			}
+
+			.chip.reformatted {
+				background: var(--fmt-bg);
+				color: var(--fmt-text);
+			}
+
+			.chip.none {
+				background: var(--surface);
+				color: var(--muted);
+				border: 1px solid var(--border);
+			}
+
+			.result-body {
+				flex: 1;
+				min-height: 120px;
+				overflow: auto;
+			}
+
+			#previewFrame {
+				display: block;
+				width: 100%;
+				height: 120px;
+				border: 0;
+			}
+
+			.source {
+				padding: 16px;
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+				line-height: 1.6;
+			}
+
+			.error {
+				padding: 12px 16px;
+				color: var(--del-text);
+				background: var(--del-bg);
+				font-size: 0.875rem;
+			}
+
+			.legend {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px 16px;
+				padding: 8px 14px;
+				border-top: 1px solid var(--border);
+				color: var(--muted);
+				font-size: 0.75rem;
+			}
+
+			.legend code {
+				font-size: 0.75rem;
+			}
+
+			.legend :is(ins, del) {
+				padding: 0 4px;
+				border-radius: 3px;
+				text-decoration: none;
+			}
+
+			.legend ins {
+				background: var(--ins-bg);
+				color: var(--ins-text);
+			}
+
+			.legend del {
+				background: var(--del-bg);
+				color: var(--del-text);
+				text-decoration: line-through;
+			}
+
+			[hidden] {
+				display: none !important;
+			}
+
+			@media (max-width: 960px) {
+				body {
+					padding: 16px 16px 32px;
+				}
+
+				main {
+					grid-template-columns: minmax(0, 1fr);
+				}
+
+				.result {
+					position: static;
+					max-height: none;
+				}
+
+				textarea {
+					height: 160px;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<header>
+			<div class="brand">
+				<span class="mark" aria-hidden="true">±</span>
+				<div>
+					<h1>htmldiff-javascript</h1>
+					<p class="tagline">
+						Diff two HTML strings into one, with <code>&lt;ins&gt;</code> and <code>&lt;del&gt;</code> marking the
+						changes.
+					</p>
+				</div>
+			</div>
+			<div class="header-actions">
+				<div class="install">
+					<code id="installCmd">npm install htmldiff-javascript</code>
+					<button type="button" data-copy="installCmd">Copy</button>
+				</div>
+				<a href="https://github.com/jibin2706/htmldiff-javascript">GitHub</a>
+				<a href="https://www.npmjs.com/package/htmldiff-javascript">npm</a>
+			</div>
+		</header>
+
+		<main>
+			<section class="inputs" aria-label="Input">
+				<div class="example">
+					<label class="field-label" for="preset">Example</label>
+					<select id="preset"></select>
+					<p id="presetHint" class="hint"></p>
+				</div>
+				<div class="editor">
+					<label class="field-label" for="oldHtml"><span class="dot old" aria-hidden="true"></span>Old HTML</label>
+					<textarea id="oldHtml" spellcheck="false"></textarea>
+				</div>
+				<div class="editor">
+					<label class="field-label" for="newHtml"><span class="dot new" aria-hidden="true"></span>New HTML</label>
+					<textarea id="newHtml" spellcheck="false"></textarea>
+				</div>
+			</section>
+
+			<section class="result" aria-label="Result">
+				<div class="options">
+					<div
+						class="option check"
+						data-help="ignoreWhiteSpaceDifferences treats any two runs of whitespace as equal, so spacing-only edits are not reported."
+					>
+						<input type="checkbox" id="ignoreWhiteSpace" />
+						<label for="ignoreWhiteSpace">ignoreWhiteSpaceDifferences</label>
+					</div>
+					<div
+						class="option"
+						data-help="orphanMatchThreshold: higher values drop small matches inside a larger change, so a rewrite shows as one block."
+					>
+						<div class="option-top">
+							<label for="orphanThreshold">orphanMatchThreshold</label>
+							<output id="orphanThresholdValue" for="orphanThreshold">0</output>
+						</div>
+						<input type="range" id="orphanThreshold" min="0" max="1" step="0.05" value="0" />
+					</div>
+					<div
+						class="option"
+						data-help="repeatingWordsAccuracy: lower values skip very common words when matching. Faster on large input, but repeated text can be reported as changed."
+					>
+						<div class="option-top">
+							<label for="repeatingAccuracy">repeatingWordsAccuracy</label>
+							<output id="repeatingAccuracyValue" for="repeatingAccuracy">1</output>
+						</div>
+						<input type="range" id="repeatingAccuracy" min="0" max="1" step="0.05" value="1" />
+					</div>
+				</div>
+				<div class="option-help">
+					<p id="optionHelp"></p>
+					<button type="button" id="resetOptions">Reset</button>
+				</div>
+
+				<div class="result-head">
+					<div class="tabs" role="tablist" aria-label="Result view">
+						<button type="button" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="true">
+							Preview
+						</button>
+						<button type="button" role="tab" id="tab-source" aria-controls="panel-source" aria-selected="false">
+							HTML output
+						</button>
+						<button type="button" role="tab" id="tab-usage" aria-controls="panel-usage" aria-selected="false">
+							Code
+						</button>
+					</div>
+					<div class="head-right">
+						<div id="stats" class="stats" aria-live="polite"></div>
+						<button type="button" id="copyResult" hidden>Copy</button>
+					</div>
+				</div>
+
+				<div id="error" class="error" role="alert" hidden></div>
+
+				<div class="result-body">
+					<div id="panel-preview" role="tabpanel" aria-labelledby="tab-preview">
+						<iframe id="previewFrame" title="Rendered diff preview" sandbox="allow-same-origin"></iframe>
+					</div>
+					<div id="panel-source" role="tabpanel" aria-labelledby="tab-source" hidden>
+						<pre class="source"><code id="source"></code></pre>
+					</div>
+					<div id="panel-usage" role="tabpanel" aria-labelledby="tab-usage" hidden>
+						<pre class="source"><code id="usage"></code></pre>
+					</div>
+				</div>
+
+				<div class="legend">
+					<span><ins>added</ins> <code>ins.diffins</code></span>
+					<span><del>removed</del> <code>del.diffdel</code></span>
+					<span><del>old</del> <ins>new</ins> <code>del.diffmod</code> + <code>ins.diffmod</code></span>
+					<span><ins>reformatted</ins> <code>ins.mod</code></span>
+				</div>
+			</section>
+		</main>
+
+		<script type="module">
+			import HtmlDiff from '../dist/Diff.js'
+
+			const DEFAULTS = { ignoreWhiteSpaceDifferences: false, orphanMatchThreshold: 0, repeatingWordsAccuracy: 1 }
+			const DEFAULT_HELP = 'Change an option and the result below updates. Hover or focus one to see what it does.'
+
+			const PRESETS = [
+				{
+					name: 'Options tour',
+					hint: 'Every option changes this result: tick the checkbox, set orphanMatchThreshold to 0.5, or drop repeatingWordsAccuracy to 0.05.',
+					oldHtml: [
+						'<h3>Release notes</h3>',
+						'<p>Version 2  ships   next week.</p>',
+						'<p>The old parser read the input one character at a time and kept every tag in memory.</p>',
+						'<p>Last ten test runs:</p>',
+						'<ol>',
+						...Array(10).fill('  <li>passed</li>'),
+						'</ol>',
+					].join('\n'),
+					newHtml: [
+						'<h3>Release notes</h3>',
+						'<p>Version 2 ships next week.</p>',
+						'<p>Our new tokenizer scans the text in larger chunks and stores only the tags it needs.</p>',
+						'<p>Last ten test runs:</p>',
+						'<ol>',
+						...Array(6).fill('  <li>passed</li>'),
+						'  <li>failed</li>',
+						...Array(3).fill('  <li>passed</li>'),
+						'</ol>',
+					].join('\n'),
+				},
+				{
+					name: 'Simple edit',
+					hint: 'A replaced word, a formatting change and an insertion.',
+					oldHtml: '<p>Some <em>old</em> html here</p>',
+					newHtml: '<p>Some <b>new</b> html goes here</p>',
+				},
+				{
+					name: 'Rewritten paragraph',
+					hint: 'Raise orphanMatchThreshold to about 0.5 to show the rewrite as one block.',
+					oldHtml: '<p>This is a longer sentence about cats and how they sleep through most of the day.</p>',
+					newHtml: '<p>Here we have another phrase about dogs and why they bark through most of the night.</p>',
+				},
+				{
+					name: 'Formatting only',
+					hint: 'The words are unchanged; only the tags around them differ.',
+					oldHtml: '<p>Read the release notes before you upgrade to the next version.</p>',
+					newHtml: '<p>Read the <strong>release notes</strong> before you <em>upgrade</em> to the next version.</p>',
+				},
+				{
+					name: 'List',
+					hint: 'One item edited and one item added.',
+					oldHtml: '<ul>\n  <li>Install the package</li>\n  <li>Import the class</li>\n  <li>Call execute</li>\n</ul>',
+					newHtml:
+						'<ul>\n  <li>Install the package</li>\n  <li>Import the HtmlDiff class</li>\n  <li>Call execute</li>\n  <li>Style the output</li>\n</ul>',
+				},
+				{
+					name: 'Table',
+					hint: 'Changed cells inside a table.',
+					oldHtml:
+						'<table>\n  <tr><th>Plan</th><th>Price</th></tr>\n  <tr><td>Starter</td><td>$10 per month</td></tr>\n  <tr><td>Team</td><td>$40 per month</td></tr>\n</table>',
+					newHtml:
+						'<table>\n  <tr><th>Plan</th><th>Price</th></tr>\n  <tr><td>Starter</td><td>$12 per month</td></tr>\n  <tr><td>Business</td><td>$40 per month</td></tr>\n</table>',
+				},
+				{
+					name: 'Whitespace only',
+					hint: 'Tick ignoreWhiteSpaceDifferences to make these changes disappear.',
+					oldHtml: '<p>Spacing  between   words changed, and nothing else did.</p>',
+					newHtml: '<p>Spacing between words changed,\nand nothing else did.</p>',
+				},
+			]
+
+			// Styles for the preview document. They mirror the page colours, since the iframe cannot see the page's CSS.
+			const PREVIEW_CSS = `
+				:root {
+					color-scheme: light dark; --text: #16191d; --border: #d8dce3;
+					--ins-bg: #cdf3d6; --ins-text: #0b5a1e; --del-bg: #ffd9d6; --del-text: #8e1519;
+				}
+				@media (prefers-color-scheme: dark) {
+					:root {
+						--text: #e7e9ec; --border: #333943;
+						--ins-bg: #1c5a31; --ins-text: #c3f7cf; --del-bg: #6b2329; --del-text: #ffd0cd;
+					}
+				}
+				body {
+					margin: 0; padding: 18px; color: var(--text); line-height: 1.7; overflow-wrap: anywhere;
+					font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+				}
+				body > :first-child { margin-top: 0; }
+				body > :last-child { margin-bottom: 0; }
+				ins, del { padding: 1px 3px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+				ins.diffins, ins.diffmod, ins.mod { background: var(--ins-bg); color: var(--ins-text); text-decoration: none; }
+				del.diffdel, del.diffmod { background: var(--del-bg); color: var(--del-text); text-decoration: line-through; }
+				del + ins { margin-left: 3px; }
+				ins.mod > :is(ins, del) { padding: 0; }
+				table { border-collapse: collapse; }
+				th, td { border: 1px solid var(--border); padding: 4px 10px; text-align: left; }
+				img, video { max-width: 100%; }
+			`
+
+			const $ = (id) => document.getElementById(id)
+			const oldHtml = $('oldHtml')
+			const newHtml = $('newHtml')
+			const preset = $('preset')
+			const frame = $('previewFrame')
+			const tabs = [...document.querySelectorAll('[role="tab"]')]
+
+			let result = ''
+
+			function readOptions() {
+				return {
+					ignoreWhiteSpaceDifferences: $('ignoreWhiteSpace').checked,
+					orphanMatchThreshold: Number($('orphanThreshold').value),
+					repeatingWordsAccuracy: Number($('repeatingAccuracy').value),
+				}
+			}
+
+			function showValue(id, value, defaultValue) {
+				const output = $(id)
+				output.textContent = value
+				output.classList.toggle('changed', value !== defaultValue)
+			}
+
+			function usageSnippet(options) {
+				const changed = Object.entries(options).filter(([key, value]) => value !== DEFAULTS[key])
+				const lines = ["import HtmlDiff from 'htmldiff-javascript'", '']
+				if (changed.length === 0) {
+					lines.push('const result = HtmlDiff.execute(oldHtml, newHtml)')
+				} else {
+					lines.push('const result = HtmlDiff.execute(oldHtml, newHtml, {')
+					for (const [key, value] of changed) lines.push(`\t${key}: ${value},`)
+					lines.push('})')
+				}
+				return lines.join('\n')
+			}
+
+			function showStats(html) {
+				// DOMParser builds an inert document, so nothing in the diffed HTML runs here.
+				const doc = new DOMParser().parseFromString(html, 'text/html')
+				const counts = [
+					['added', doc.querySelectorAll('ins.diffins').length],
+					['removed', doc.querySelectorAll('del.diffdel').length],
+					['replaced', doc.querySelectorAll('del.diffmod').length],
+					['reformatted', doc.querySelectorAll('ins.mod').length],
+				].filter(([, n]) => n > 0)
+
+				const chips = counts.map(([kind, n]) => {
+					const chip = document.createElement('span')
+					chip.className = `chip ${kind}`
+					chip.textContent = `${n} ${kind}`
+					return chip
+				})
+				if (chips.length === 0) {
+					const chip = document.createElement('span')
+					chip.className = 'chip none'
+					chip.textContent = 'No differences'
+					chips.push(chip)
+				}
+				$('stats').replaceChildren(...chips)
+			}
+
+			function resizeFrame() {
+				const body = frame.contentDocument?.body
+				if (body) frame.style.height = `${Math.max(body.offsetHeight, 120)}px`
+			}
+
+			function update() {
+				const options = readOptions()
+				showValue('orphanThresholdValue', options.orphanMatchThreshold, DEFAULTS.orphanMatchThreshold)
+				showValue('repeatingAccuracyValue', options.repeatingWordsAccuracy, DEFAULTS.repeatingWordsAccuracy)
+				$('usage').textContent = usageSnippet(options)
+
+				try {
+					result = HtmlDiff.execute(oldHtml.value, newHtml.value, options)
+				} catch (error) {
+					$('error').textContent = `The diff could not be computed: ${error?.message ?? error}`
+					$('error').hidden = false
+					$('stats').replaceChildren()
+					return
+				}
+
+				$('error').hidden = true
+				$('source').textContent = result
+				showStats(result)
+
+				// The iframe is sandboxed without allow-scripts, so scripts and event handlers in the diffed HTML never run.
+				const body = frame.contentDocument?.body
+				if (body) {
+					body.innerHTML = result
+					resizeFrame()
+				}
+			}
+
+			function loadPreset(index) {
+				const item = PRESETS[index]
+				oldHtml.value = item.oldHtml
+				newHtml.value = item.newHtml
+				$('presetHint').textContent = item.hint
+				update()
+			}
+
+			function selectTab(tab) {
+				for (const other of tabs) {
+					const selected = other === tab
+					other.setAttribute('aria-selected', String(selected))
+					other.tabIndex = selected ? 0 : -1
+					$(other.getAttribute('aria-controls')).hidden = !selected
+				}
+				$('copyResult').hidden = tab.id === 'tab-preview'
+				if (tab.id === 'tab-preview') resizeFrame()
+			}
+
+			async function copyText(button, text) {
+				const label = button.textContent
+				try {
+					await navigator.clipboard.writeText(text)
+					button.textContent = 'Copied'
+				} catch {
+					button.textContent = 'Copy failed'
+				}
+				setTimeout(() => (button.textContent = label), 1500)
+			}
+
+			PRESETS.forEach((item, index) => preset.add(new Option(item.name, String(index))))
+			const customOption = new Option('Custom', 'custom')
+			customOption.hidden = true
+			preset.add(customOption)
+
+			preset.addEventListener('change', () => {
+				if (preset.value !== 'custom') loadPreset(Number(preset.value))
+			})
+
+			for (const editor of [oldHtml, newHtml]) {
+				editor.addEventListener('input', () => {
+					preset.value = 'custom'
+					$('presetHint').textContent = ''
+					update()
+				})
+			}
+
+			for (const id of ['ignoreWhiteSpace', 'orphanThreshold', 'repeatingAccuracy']) {
+				$(id).addEventListener('input', update)
+			}
+
+			// One shared help line keeps the option row compact: it describes whichever option is hovered or focused.
+			$('optionHelp').textContent = DEFAULT_HELP
+			for (const option of document.querySelectorAll('.option[data-help]')) {
+				const show = () => ($('optionHelp').textContent = option.dataset.help)
+				const reset = () => ($('optionHelp').textContent = DEFAULT_HELP)
+				option.addEventListener('pointerenter', show)
+				option.addEventListener('pointerleave', reset)
+				option.addEventListener('focusin', show)
+				option.addEventListener('focusout', reset)
+			}
+
+			$('resetOptions').addEventListener('click', () => {
+				$('ignoreWhiteSpace').checked = DEFAULTS.ignoreWhiteSpaceDifferences
+				$('orphanThreshold').value = DEFAULTS.orphanMatchThreshold
+				$('repeatingAccuracy').value = DEFAULTS.repeatingWordsAccuracy
+				update()
+			})
+
+			tabs.forEach((tab, index) => {
+				tab.addEventListener('click', () => selectTab(tab))
+				tab.addEventListener('keydown', (event) => {
+					if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+					const step = event.key === 'ArrowRight' ? 1 : -1
+					const next = tabs[(index + step + tabs.length) % tabs.length]
+					next.focus()
+					selectTab(next)
+				})
+			})
+
+			$('copyResult').addEventListener('click', (event) => {
+				const showingUsage = $('tab-usage').getAttribute('aria-selected') === 'true'
+				copyText(event.currentTarget, showingUsage ? $('usage').textContent : result)
+			})
+
+			document.querySelector('[data-copy]').addEventListener('click', (event) => {
+				copyText(event.currentTarget, $(event.currentTarget.dataset.copy).textContent)
+			})
+
+			frame.addEventListener('load', () => {
+				new ResizeObserver(resizeFrame).observe(frame.contentDocument.body)
+				update()
+			})
+			frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>${PREVIEW_CSS}</style></head><body></body></html>`
+
+			selectTab(tabs[0])
+			loadPreset(0)
+		</script>
+	</body>
 </html>
