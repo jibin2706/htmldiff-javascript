@@ -210,4 +210,79 @@ describe('HtmlDiff.execute', () => {
 			expectBalancedDiffTags(result)
 		})
 	})
+
+	describe('regressions', () => {
+		it('gives the same result regardless of earlier calls', () => {
+			const oldHtml = '<p>hello world</p>'
+			const newHtml = '<p>hello <strong>world</strong></p>'
+			const first = HtmlDiff.execute(oldHtml, newHtml)
+			// a deletion ending in two formatting tags used to leave the shared regex in a dirty state
+			HtmlDiff.execute('a <b><i>c', 'a c')
+			expect(HtmlDiff.execute(oldHtml, newHtml)).toBe(first)
+			expect(first).toBe('<p>hello <strong><ins class="mod">world</ins></strong></p>')
+		})
+
+		it('diffs accented words as whole words', () => {
+			expect(HtmlDiff.execute('my résumé here', 'my resumé here')).toBe(
+				'my <del class="diffmod">résumé</del><ins class="diffmod">resumé</ins> here',
+			)
+		})
+
+		it('never emits lone surrogates when an emoji changes', () => {
+			const result = HtmlDiff.execute('hi 😀 there', 'hi 😁 there')
+			expect(result).toBe('hi <del class="diffmod">😀</del><ins class="diffmod">😁</ins> there')
+			expect(result.isWellFormed()).toBe(true)
+		})
+
+		it('repeatingWordsAccuracy excludes over-frequent words from matching', () => {
+			const oldHtml = 'a b a b a b a c a b a b'
+			const newHtml = 'a b a b a d a b a b a b'
+			const exact = HtmlDiff.execute(oldHtml, newHtml, { repeatingWordsAccuracy: 1 })
+			const loose = HtmlDiff.execute(oldHtml, newHtml, { repeatingWordsAccuracy: 0.01 })
+			expect(loose).not.toBe(exact)
+			expectBalancedDiffTags(loose)
+		})
+
+		it('orphanMatchThreshold measures distance from the previous match, not the document start', () => {
+			const prefix =
+				'lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore'
+			const result = HtmlDiff.execute(
+				prefix + ' aa LONGWORDLONGWORDLONG bb zz',
+				prefix + ' cc LONGWORDLONGWORDLONG dd yy',
+				{ orphanMatchThreshold: 0.5 },
+			)
+			expect(result).toBe(
+				prefix +
+					' <del class="diffmod">aa</del><ins class="diffmod">cc</ins> LONGWORDLONGWORDLONG ' +
+					'<del class="diffmod">bb zz</del><ins class="diffmod">dd yy</ins>',
+			)
+		})
+
+		it('closes the mod wrapper for <sup>', () => {
+			const result = HtmlDiff.execute('x2', 'x<sup>2</sup>')
+			expect(result).toContain('<sup><ins class="mod"><ins class="diffmod">2</ins></ins></sup>')
+			expectBalancedDiffTags(result)
+		})
+
+		it('closes the mod wrapper for uppercase formatting tags', () => {
+			const result = HtmlDiff.execute('<p>a b</p>', '<p>a <B>b</B></p>')
+			expect(result).toBe('<p>a <B><ins class="mod">b</ins></B></p>')
+		})
+
+		it('treats <br/> and <br /> as the same tag', () => {
+			expect(HtmlDiff.execute('a<br/>b', 'a<br />b')).toBe('a<br />b')
+		})
+
+		it('returns the same result when build is called twice', () => {
+			const diff = new HtmlDiff('a b', 'a c')
+			const first = diff.build()
+			expect(first).toBe('a <del class="diffmod">b</del><ins class="diffmod">c</ins>')
+			expect(diff.build()).toBe(first)
+		})
+
+		it('keeps a tag with > inside an attribute value intact', () => {
+			const result = HtmlDiff.execute('<a title="a > b">old</a>', '<a title="a > b">new</a>')
+			expect(result).toBe('<a title="a > b"><del class="diffmod">old</del><ins class="diffmod">new</ins></a>')
+		})
+	})
 })

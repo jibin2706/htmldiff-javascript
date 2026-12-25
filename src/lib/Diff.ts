@@ -2,7 +2,7 @@
 import Match from './Match.js'
 import MatchFinder from './MatchFinder.js'
 import Operation from './Operation.js'
-import MatchOptions from './MatchOptions.js'
+import type MatchOptions from './MatchOptions.js'
 import * as WordSplitter from './WordSplitter.js'
 import * as Utils from './Utils.js'
 import type { HTMLDiffOptions } from './types.js'
@@ -10,21 +10,26 @@ import type { HTMLDiffOptions } from './types.js'
 // This value defines balance between speed and memory utilization. The higher it is the faster it works and more memory consumes.
 const MatchGranuarityMaximum = 4
 
-const specialCaseClosingTags = new Map([
-	['</strong>', 0],
-	['</em>', 0],
-	['</b>', 0],
-	['</i>', 0],
-	['</big>', 0],
-	['</small>', 0],
-	['</u>', 0],
-	['</sub>', 0],
-	['</strike>', 0],
-	['</s>', 0],
-	['</dfn>', 0],
+const specialCaseClosingTags = new Set([
+	'</strong>',
+	'</em>',
+	'</b>',
+	'</i>',
+	'</big>',
+	'</small>',
+	'</u>',
+	'</sub>',
+	'</sup>',
+	'</strike>',
+	'</s>',
+	'</dfn>',
 ])
 
-const specialCaseOpeningTagRegex = /<((strong)|(b)|(i)|(dfn)|(em)|(big)|(small)|(u)|(sub)|(sup)|(strike)|(s))[\>\s]+/gi
+function isSpecialCaseClosingTag(word: string) {
+	return specialCaseClosingTags.has(word.toLowerCase())
+}
+
+const specialCaseOpeningTagRegex = /<((strong)|(b)|(i)|(dfn)|(em)|(big)|(small)|(u)|(sub)|(sup)|(strike)|(s))[\>\s]+/i
 
 class HtmlDiff {
 	private content: string[]
@@ -40,6 +45,7 @@ class HtmlDiff {
 	private repeatingWordsAccuracy: number
 	private ignoreWhiteSpaceDifferences: boolean
 	private orphanMatchThreshold: number
+	private result: string | null
 
 	constructor(oldText: string, newText: string, options?: Partial<HTMLDiffOptions>) {
 		this.content = []
@@ -55,15 +61,22 @@ class HtmlDiff {
 		this.repeatingWordsAccuracy = options?.repeatingWordsAccuracy ?? 1.0
 		this.ignoreWhiteSpaceDifferences = options?.ignoreWhiteSpaceDifferences ?? false
 		this.orphanMatchThreshold = options?.orphanMatchThreshold ?? 0.0
+		this.result = null
 	}
 
-	static execute(oldText: string, newText: string, options?: Partial<HTMLDiffOptions>) {
+	public static execute(oldText: string, newText: string, options?: Partial<HTMLDiffOptions>) {
 		return new HtmlDiff(oldText, newText, options).build()
 	}
 
-	build() {
+	public build() {
+		// the inputs are released after the first run, so later calls return the cached result
+		if (this.result !== null) {
+			return this.result
+		}
+
 		if (this.oldText === this.newText) {
-			return this.newText
+			this.result = this.newText
+			return this.result
 		}
 
 		this.splitInputsIntoWords()
@@ -75,14 +88,16 @@ class HtmlDiff {
 			this.performOperation(item)
 		}
 
-		return this.content.join('')
+		this.result = this.content.join('')
+		this.content = []
+		return this.result
 	}
 
-	addBlockExpression(exp: RegExp) {
+	public addBlockExpression(exp: RegExp) {
 		this.blockExpressions.push(exp)
 	}
 
-	splitInputsIntoWords() {
+	private splitInputsIntoWords() {
 		this.oldWords = WordSplitter.convertHtmlToListOfWords(this.oldText, this.blockExpressions)
 
 		//free memory, allow it for GC
@@ -94,7 +109,7 @@ class HtmlDiff {
 		this.newText = ''
 	}
 
-	performOperation(opp: Operation) {
+	private performOperation(opp: Operation) {
 		switch (opp.action) {
 			case Action.equal:
 				this.processEqualOperation(opp)
@@ -113,27 +128,27 @@ class HtmlDiff {
 		}
 	}
 
-	processReplaceOperation(opp: Operation) {
+	private processReplaceOperation(opp: Operation) {
 		this.processDeleteOperation(opp, 'diffmod')
 		this.processInsertOperation(opp, 'diffmod')
 	}
 
-	processInsertOperation(opp: Operation, cssClass: string) {
+	private processInsertOperation(opp: Operation, cssClass: string) {
 		let text = this.newWords.filter((_, pos) => pos >= opp.startInNew && pos < opp.endInNew)
 		this.insertTag('ins', cssClass, text)
 	}
 
-	processDeleteOperation(opp: Operation, cssClass: string) {
+	private processDeleteOperation(opp: Operation, cssClass: string) {
 		let text = this.oldWords.filter((_, pos) => pos >= opp.startInOld && pos < opp.endInOld)
 		this.insertTag('del', cssClass, text)
 	}
 
-	processEqualOperation(opp: Operation) {
+	private processEqualOperation(opp: Operation) {
 		let result = this.newWords.filter((_, pos) => pos >= opp.startInNew && pos < opp.endInNew)
 		this.content.push(result.join(''))
 	}
 
-	insertTag(tag: string, cssClass: string, words: string[]) {
+	private insertTag(tag: string, cssClass: string, words: string[]) {
 		while (words.length) {
 			let nonTags = this.extractConsecutiveWords(words, (x) => !Utils.isTag(x))
 
@@ -146,7 +161,7 @@ class HtmlDiff {
 			} else {
 				if (specialCaseOpeningTagRegex.test(words[0])) {
 					let matchedTag = words[0].match(specialCaseOpeningTagRegex)
-					let openingSpecialTag = '<' + matchedTag?.[0].replace(/(<|>| )/g, '') + '>'
+					let openingSpecialTag = '<' + matchedTag?.[0].replace(/[<>\s]/g, '').toLowerCase() + '>'
 					this.specialTagDiffStack.push(openingSpecialTag)
 					specialCaseTagInjection = '<ins class="mod">'
 					if (tag === 'del') {
@@ -156,10 +171,10 @@ class HtmlDiff {
 							words.shift()
 						}
 					}
-				} else if (specialCaseClosingTags.has(words[0])) {
+				} else if (isSpecialCaseClosingTag(words[0])) {
 					let openingTag = this.specialTagDiffStack.length === 0 ? null : this.specialTagDiffStack.pop()
 
-					if (!(openingTag === null || openingTag !== words[0].replace(/\//g, ''))) {
+					if (!(openingTag === null || openingTag !== words[0].replace(/\//g, '').toLowerCase())) {
 						specialCaseTagInjection = '</ins>'
 						specialCaseTagInjectionIsBefore = true
 					}
@@ -167,7 +182,7 @@ class HtmlDiff {
 					if (tag === 'del') {
 						words.shift()
 
-						while (words.length > 0 && specialCaseClosingTags.has(words[0])) {
+						while (words.length > 0 && isSpecialCaseClosingTag(words[0])) {
 							words.shift()
 						}
 					}
@@ -186,7 +201,7 @@ class HtmlDiff {
 		}
 	}
 
-	extractConsecutiveWords(words: string[], condition: (value: string) => boolean) {
+	private extractConsecutiveWords(words: string[], condition: (value: string) => boolean) {
 		let indexOfFirstTag: number | null = null
 
 		for (let i = 0; i < words.length; i++) {
@@ -216,7 +231,7 @@ class HtmlDiff {
 		}
 	}
 
-	operations() {
+	private operations() {
 		let positionInOld = 0
 		let positionInNew = 0
 		let operations = []
@@ -258,7 +273,7 @@ class HtmlDiff {
 		return operations
 	}
 
-	*removeOrphans(matches: Match[]) {
+	private *removeOrphans(matches: Match[]) {
 		let prev = null
 		let curr = null
 
@@ -274,6 +289,7 @@ class HtmlDiff {
 				(curr.endInOld === next.startInOld && curr.endInNew === next.startInNew)
 			) {
 				yield curr
+				prev = curr
 				curr = next
 				continue
 			}
@@ -294,13 +310,13 @@ class HtmlDiff {
 		yield curr
 	}
 
-	matchingBlocks() {
+	private matchingBlocks() {
 		let matchingBlocks: Match[] = []
 		this.findMatchingBlocks(0, this.oldWords.length, 0, this.newWords.length, matchingBlocks)
 		return matchingBlocks
 	}
 
-	findMatchingBlocks(
+	private findMatchingBlocks(
 		startInOld: number,
 		endInOld: number,
 		startInNew: number,
@@ -322,12 +338,13 @@ class HtmlDiff {
 		}
 	}
 
-	findMatch(startInOld: number, endInOld: number, startInNew: number, endInNew: number) {
+	private findMatch(startInOld: number, endInOld: number, startInNew: number, endInNew: number) {
 		for (let i = this.matchGranularity; i > 0; i--) {
-			let options = MatchOptions
-			options.blockSize = i
-			options.repeatingWordsAccuracy = this.repeatingWordsAccuracy
-			options.ignoreWhitespaceDifferences = this.ignoreWhiteSpaceDifferences
+			let options: MatchOptions = {
+				blockSize: i,
+				repeatingWordsAccuracy: this.repeatingWordsAccuracy,
+				ignoreWhitespaceDifferences: this.ignoreWhiteSpaceDifferences,
+			}
 
 			let finder = new MatchFinder(this.oldWords, this.newWords, startInOld, endInOld, startInNew, endInNew, options)
 			let match = finder.findMatch()
