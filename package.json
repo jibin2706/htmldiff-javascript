@@ -23,7 +23,8 @@
 	"version": "0.1.1",
 	"type": "module",
 	"files": [
-		"dist"
+		"dist",
+		"THIRD-PARTY-NOTICES"
 	],
 	"main": "./dist/Diff.js",
 	"types": "./dist/Diff.d.ts",
