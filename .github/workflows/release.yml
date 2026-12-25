@@ -1,7 +1,7 @@
 name: Release to npm
 
 # Runs when a GitHub release is published. The package version comes from the
-# release tag (v1.2.3 -> 1.2.3); package.json in git only holds a placeholder.
+# release tag (v1.2.3 -> 1.2.3); package.json in git has no version field.
 on:
   release:
     types: [published]
