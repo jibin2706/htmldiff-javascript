@@ -31,6 +31,20 @@ function isSpecialCaseClosingTag(word: string) {
 
 const specialCaseOpeningTagRegex = /<((strong)|(b)|(i)|(dfn)|(em)|(big)|(small)|(u)|(sub)|(sup)|(strike)|(s))[\>\s]+/i
 
+/**
+ * Diffs two HTML strings and returns the new HTML with the changes marked up:
+ *
+ * - `<ins class="diffins">` wraps added text
+ * - `<del class="diffdel">` wraps removed text
+ * - `<del class="diffmod">` followed by `<ins class="diffmod">` wraps replaced text
+ * - `<ins class="mod">` wraps text whose formatting tags (`<strong>`, `<em>`, ...) changed
+ *
+ * Differences in tag attributes are not reported; the output uses the tags of the new HTML.
+ *
+ * @example
+ * HtmlDiff.execute('<p>The quick fox</p>', '<p>The fox</p>')
+ * // '<p>The <del class="diffdel">quick </del>fox</p>'
+ */
 class HtmlDiff {
 	private content: string[]
 	private newText: string
@@ -47,6 +61,14 @@ class HtmlDiff {
 	private orphanMatchThreshold: number
 	private result: string | null
 
+	/**
+	 * Prepares a diff without running it; call {@link HtmlDiff.build} to get the result.
+	 * Use {@link HtmlDiff.execute} unless you need the instance.
+	 *
+	 * @param oldText The original HTML
+	 * @param newText The changed HTML
+	 * @param options Matching options; anything left out uses its default
+	 */
 	constructor(oldText: string, newText: string, options?: Partial<HTMLDiffOptions>) {
 		this.content = []
 		this.newText = newText
@@ -64,10 +86,23 @@ class HtmlDiff {
 		this.result = null
 	}
 
+	/**
+	 * Diffs two HTML strings in one call.
+	 *
+	 * @param oldText The original HTML
+	 * @param newText The changed HTML
+	 * @param options Matching options; anything left out uses its default
+	 * @returns The new HTML with `<ins>` and `<del>` elements marking the changes
+	 */
 	public static execute(oldText: string, newText: string, options?: Partial<HTMLDiffOptions>) {
 		return new HtmlDiff(oldText, newText, options).build()
 	}
 
+	/**
+	 * Runs the diff and returns the merged HTML. The result is cached, so calling it again returns the same string.
+	 *
+	 * @returns The new HTML with `<ins>` and `<del>` elements marking the changes
+	 */
 	public build() {
 		// the inputs are released after the first run, so later calls return the cached result
 		if (this.result !== null) {
@@ -93,6 +128,14 @@ class HtmlDiff {
 		return this.result
 	}
 
+	/**
+	 * Registers a pattern whose matches should be diffed as one unit instead of word by word, such as a date.
+	 * Call it before {@link HtmlDiff.build}.
+	 *
+	 * Not implemented yet: the pattern is recorded but does not change the result.
+	 *
+	 * @param exp A regular expression with the global (`g`) flag. Without it, `build()` throws on the first match.
+	 */
 	public addBlockExpression(exp: RegExp) {
 		this.blockExpressions.push(exp)
 	}

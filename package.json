@@ -1,6 +1,6 @@
 {
 	"name": "htmldiff-javascript",
-	"description": "Typescript port of HtmlDiff.Net which is itself a C# port of HtmlDiff",
+	"description": "Diff two HTML strings and get merged HTML with <ins> and <del> marking the changes. Zero-dependency TypeScript port of HtmlDiff.Net.",
 	"author": {
 		"email": "jibin.thomas2706@gmail.com",
 		"name": "Jibin Thomas"

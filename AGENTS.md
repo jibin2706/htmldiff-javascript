@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 ## Project Overview
 
@@ -6,7 +6,7 @@ htmldiff-javascript is a zero-dependency TypeScript library that diffs two HTML 
 
 ## Commands
 
-- `bun dev` — Start local HTTP server for the demo page (`src/demo/index.html`)
+- `bun dev` — Start local HTTP server for the demo page (`pages/index.html`)
 - `bun run build` — TypeScript compilation via `tsc` (outputs to `dist/`)
 - `bun test` — Run tests once (Bun's built-in test runner)
 - `bun test --watch` — Run tests in watch mode
