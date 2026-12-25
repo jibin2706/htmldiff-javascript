@@ -2,7 +2,7 @@
 // a tag whose quoted attribute values may contain `>`
 const quotedTagRegex = /^\s*<\/?(?:[^>"']|"[^"]*"|'[^']*')+>\s*$/
 // tag name without a self-closing slash, so `<br/>` and `<br />` normalize to the same value
-const tagWordRegex = /<\/?[^\s>\/]+/
+const tagWordRegex = /<\/?[^\s>/]+/
 const whitespaceRegex = /^(\s|&nbsp;)+$/
 // Unicode-aware: `\w` alone is ASCII-only in JavaScript and would split non-English words per character
 const wordRegex = /[\p{L}\p{M}\p{N}_#@]+/u
@@ -17,7 +17,7 @@ function isTag(item: string) {
 }
 
 function stripTagAttributes(word: string) {
-	let tag = tagWordRegex.exec(word)?.[0]
+	const tag = tagWordRegex.exec(word)?.[0]
 	word = tag + (word.endsWith('/>') ? '/>' : '>')
 	return word
 }

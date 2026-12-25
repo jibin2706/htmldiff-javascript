@@ -10,21 +10,21 @@ type State = {
 }
 
 function convertHtmlToListOfWords(text: string, blockExpressions: RegExp[]) {
-	let state: State = {
+	const state: State = {
 		mode: Mode.character,
 		currentWord: [],
 		words: [],
 		tagQuote: null,
 	}
 
-	let blockLocations = findBlocks(text, blockExpressions)
+	const blockLocations = findBlocks(text, blockExpressions)
 
-	let isBlockCheckRequired = !!blockLocations.size
+	const isBlockCheckRequired = !!blockLocations.size
 	// let isGrouping = false
 	// let groupingUntil = -1
 
 	// Iterate by code point so surrogate pairs (emoji etc.) are never split into separate tokens
-	for (let character of text) {
+	for (const character of text) {
 		// TODO: Implementation of this block seems to be incorrect. As `index` is not defined anywhere.
 		// Don't bother executing block checks if we don't have any blocks to check for!
 		if (isBlockCheckRequired) {
@@ -119,8 +119,8 @@ function convertHtmlToListOfWords(text: string, blockExpressions: RegExp[]) {
 							Utils.isWhiteSpace(state.words[state.words.length - 2]) &&
 							Utils.isWhiteSpace(state.words[state.words.length - 1])
 						) {
-							let w1 = state.words[state.words.length - 2]
-							let w2 = state.words[state.words.length - 1]
+							const w1 = state.words[state.words.length - 2]
+							const w2 = state.words[state.words.length - 1]
 							state.words.splice(state.words.length - 2, 2)
 							state.currentWord = [w1, w2]
 							state.mode = Mode.whitespace
@@ -170,13 +170,13 @@ function addClearWordSwitchMode(state: State, character: string, mode: Mode) {
 }
 
 function findBlocks(text: string, blockExpressions: RegExp[]) {
-	let blockLocations = new Map()
+	const blockLocations = new Map()
 
 	if (blockExpressions === null) {
 		return blockLocations
 	}
 
-	for (let exp of blockExpressions) {
+	for (const exp of blockExpressions) {
 		let m
 		while ((m = exp.exec(text)) !== null) {
 			if (blockLocations.has(m.index)) {

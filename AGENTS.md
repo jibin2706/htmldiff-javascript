@@ -11,6 +11,7 @@ htmldiff-javascript is a zero-dependency TypeScript library that diffs two HTML 
 - `bun test` — Run tests once (Bun's built-in test runner)
 - `bun test --watch` — Run tests in watch mode
 - `bun fmt` — Format the repo with Bun's built-in formatter (`bun fmt --check` to verify without writing). Needs Bun 1.5 or later.
+- `bun lint` — Lint with Bun's built-in linter (`bun lint --fix` applies safe fixes). Needs Bun 1.5 or later.
 - Release: publish a GitHub release with a tag like `v1.2.3` — `.github/workflows/release.yml` sets the version from the tag, tests, builds and publishes to npm. `package.json` has no `version` field on purpose; don't add one.
 
 ## Architecture
@@ -34,6 +35,7 @@ Supporting files:
 ## Code Style
 
 - **Formatter:** `bun fmt`, configured by `.prettierrc` — tabs, no semicolons, single quotes, trailing commas, 120 char width
+- **Linter:** `bun lint` with its default rules; overrides go in `bunfig.toml` under `[lint.rules]`
 - **TypeScript:** Strict mode enabled. Use `private`/`public` access modifiers on class members.
 - **Module system:** ES modules (`"type": "module"`)
 - **Naming:** PascalCase for classes, camelCase for functions/properties

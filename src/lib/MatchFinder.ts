@@ -48,11 +48,11 @@ export default class MatchFinder {
 
 	private indexNewWords() {
 		this.wordIndices = new Map()
-		let block: string[] = []
+		const block: string[] = []
 		for (let i = this.startInNew; i < this.endInNew; i++) {
 			// if word is a tag, we should ignore attributes as attribute changes are not supported (yet)
-			let word = this.normalizeForIndex(this.newWords[i])
-			let key = putNewWord(block, word, this.options.blockSize)
+			const word = this.normalizeForIndex(this.newWords[i])
+			const key = putNewWord(block, word, this.options.blockSize)
 
 			if (key === null) {
 				continue
@@ -90,25 +90,25 @@ export default class MatchFinder {
 
 		let matchLengthAt = new Map()
 		const blockSize = this.options.blockSize
-		let block: string[] = []
+		const block: string[] = []
 
 		for (let indexInOld = this.startInOld; indexInOld < this.endInOld; indexInOld++) {
-			let word = this.normalizeForIndex(this.oldWords[indexInOld])
-			let index = putNewWord(block, word, blockSize)
+			const word = this.normalizeForIndex(this.oldWords[indexInOld])
+			const index = putNewWord(block, word, blockSize)
 
 			if (index === null) {
 				continue
 			}
 
-			let newMatchLengthAt = new Map()
+			const newMatchLengthAt = new Map()
 
 			if (!this.wordIndices.has(index)) {
 				matchLengthAt = newMatchLengthAt
 				continue
 			}
 
-			for (let indexInNew of this.wordIndices.get(index)!) {
-				let newMatchLength = (matchLengthAt.has(indexInNew - 1) ? matchLengthAt.get(indexInNew - 1) : 0) + 1
+			for (const indexInNew of this.wordIndices.get(index)!) {
+				const newMatchLength = (matchLengthAt.has(indexInNew - 1) ? matchLengthAt.get(indexInNew - 1) : 0) + 1
 				newMatchLengthAt.set(indexInNew, newMatchLength)
 
 				if (newMatchLength > bestMatchSize) {
@@ -128,11 +128,11 @@ export default class MatchFinder {
 	// and as result the diff algorithm takes less time. But the side effect is that it may detect false differences of
 	// the repeating words.
 	private removeRepeatingWords() {
-		let threshold = this.newWords.length * this.options.repeatingWordsAccuracy
-		let repeatingWords = Array.from(this.wordIndices.entries())
+		const threshold = this.newWords.length * this.options.repeatingWordsAccuracy
+		const repeatingWords = Array.from(this.wordIndices.entries())
 			.filter((i) => i[1].length > threshold)
 			.map((i) => i[0])
-		for (let w of repeatingWords) {
+		for (const w of repeatingWords) {
 			this.wordIndices.delete(w)
 		}
 	}
