@@ -51,9 +51,6 @@ bun dev            # start local HTTP server for the demo page
 
 ## Releasing
 
-```bash
-npm version patch          # or minor / major: bumps package.json, commits and tags vX.Y.Z
-git push --follow-tags     # the tag triggers .github/workflows/release.yml
-```
+Publish a [GitHub release](https://github.com/jibin2706/htmldiff-javascript/releases/new) with a new tag such as `v0.1.3`. That triggers `.github/workflows/release.yml`, which runs the tests, does a clean build and publishes to npm with provenance (via [trusted publishing](https://docs.npmjs.com/trusted-publishers), no token needed).
 
-The workflow runs the tests, does a clean build, publishes to npm with provenance (via [trusted publishing](https://docs.npmjs.com/trusted-publishers), no token needed) and creates a GitHub release.
+The package version comes from the release tag, so the `version` in `package.json` is only a placeholder. A tag with a prerelease suffix, such as `v0.2.0-beta.1`, is published under the `next` dist-tag instead of `latest`.
